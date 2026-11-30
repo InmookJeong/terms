@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @Slf4j 
 @Tag(name = "이용약관 정보를 조회하기 위한 API", description = "관리자가 이용약관의 상세 정보를 조회하거나 이용약관 목록을 조회할 수 있다.")
 @RestController
-@RequestMapping("/api/v1/terms/search")
+@RequestMapping("/api/v1/admin/terms/search")
 @RequiredArgsConstructor
 public class TermsSearchController {
 
