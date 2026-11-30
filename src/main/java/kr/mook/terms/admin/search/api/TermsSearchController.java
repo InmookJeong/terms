@@ -34,6 +34,13 @@ public class TermsSearchController {
 
     private final TermsSearchService termsSearchService;
 
+    /**
+     * 이용약관 아이디를 통한 이용약관 상세 정보 조회 API
+     * 
+     * @param termsId 조회 대상 이용약관 아이디
+     * @param locale 다국어 처리를 위한 언어 형식
+     * @return
+     */
     @GetMapping("/{id}")
     public ResponseEntity<TermsSearchResponseDto> detail(@PathVariable("id") long termsId, final Locale locale) {
         log.info("##### 이용약관 조회 기능 실행. 조회 대상 이용약관 아이디 : {}", termsId);
@@ -41,6 +48,13 @@ public class TermsSearchController {
         return this._getResponseEntity(termsSearchResponseDto);
     }
 
+    /**
+     * 이용약관 목록 조회 API
+     * 
+     * @param termsSearchRequestDto 조회 조건
+     * @param locale 다국어 처리를 위한 언어 형식
+     * @return
+     */
     @PostMapping
     public ResponseEntity<TermsSearchResponseDto> list(@RequestBody TermsSearchRequestDto termsSearchRequestDto, final Locale locale) {
         log.info("##### 이용약관 목록 조회 실행. 조회 조건 : {}", termsSearchRequestDto);
