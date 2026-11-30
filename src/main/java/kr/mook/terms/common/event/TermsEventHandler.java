@@ -3,7 +3,9 @@ package kr.mook.terms.common.event;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import kr.mook.terms.admin.search.persistence.TermsSearchMapper;
 import kr.mook.terms.common.entity.Terms;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -15,7 +17,10 @@ import lombok.extern.log4j.Log4j2;
  */
 @Log4j2
 @Component
+@RequiredArgsConstructor 
 public class TermsEventHandler {
+
+    private final TermsSearchMapper termsSearchMapper;
 
     /**
      * 이용약관 관리(저장/수정/삭제) 결과 외부 전송
@@ -24,10 +29,12 @@ public class TermsEventHandler {
      */
     @EventListener
     public void termsEventPublisher(TermsEvent event) {
-        Terms terms = event.getTerms();
+        long termsId = event.getTermsId();
         String status = event.getStatus();  // I : 등록(저장), U : 수정, D : 삭제
-        log.info("##### 이용약관 이벤트 퍼블리셔 실행. TERMS : {}, STATUS : {}", terms, status);
+        
+        Terms terms = null;
+        if(!"D".equalsIgnoreCase(status)) terms = this.termsSearchMapper.get(termsId);
+        log.info("##### 이용약관 이벤트 퍼블리셔 실행. TERMS ID : {}, STATUS : {}, DATA : {}", termsId, status, terms);
     }
-
-    
+   
 }

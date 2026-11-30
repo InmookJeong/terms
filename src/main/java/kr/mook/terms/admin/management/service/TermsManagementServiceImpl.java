@@ -70,7 +70,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         this._saveUserTermsSearchHandler(terms);
 
         // 이용약관 저장 성공 결과 외부 전송
-        this._termsEventPublisher(terms, this._SAVE_PUBLISH_STATUS);
+        this._termsEventPublisher(terms.getTermsId(), this._SAVE_PUBLISH_STATUS);
         
         return this._getSuccessResponse(terms.getTermsId(), terms.getTitle(), "TERMS-SAVE", locale);
     }
@@ -105,9 +105,9 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         this._updateUserTermsSearchHandler(terms);
 
         // 이용약관 수정 성공 결과 외부 전송
-        this._termsEventPublisher(terms, this._UPDATE_PUBLISH_STATUS);
+        this._termsEventPublisher(termsId, this._UPDATE_PUBLISH_STATUS);
 
-        return this._getSuccessResponse(terms.getTermsId(), terms.getTitle(), "TERMS-UPDATE", locale);
+        return this._getSuccessResponse(termsId, terms.getTitle(), "TERMS-UPDATE", locale);
     }
 
     /**
@@ -128,8 +128,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
             this.termsManagementMapper.deleteUserTermsSearch(termsId);
 
         // 이용약관 삭제 성공 결과 외부 전송
-        Terms terms = Terms.builder().termsId(termsId).build();
-        this._termsEventPublisher(terms, this._DELETE_PUBLISH_STATUS);
+        this._termsEventPublisher(termsId, this._DELETE_PUBLISH_STATUS);
 
         return this._getSuccessResponse(termsId, "", "TERMS-DELETE", locale);
     }
@@ -206,7 +205,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         this._updateUserTermsSearchHandler(terms);
 
         // 이용약관 사용여부 변경 성공 결과 외부 전송
-        this._termsEventPublisher(terms, this._UPDATE_PUBLISH_STATUS);
+        this._termsEventPublisher(termsId, this._UPDATE_PUBLISH_STATUS);
     }
 
     /**
@@ -222,12 +221,12 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         this.termsManagementMapper.patchRequireYn(terms);
 
         // 사용자 검색용 이용약관 테이블에 이용약관 정보가 있는 경우 필수 여부 업데이트
-        boolean hasTerms = this.termsSearchService.existsUserTermsSearch(terms.getTermsId());
+        boolean hasTerms = this.termsSearchService.existsUserTermsSearch(termsId);
         if(hasTerms)
             this.termsManagementMapper.patchUserTermsRequireYn(terms);
 
         // 이용약관 필수여부 변경 성공 결과 외부 전송
-        this._termsEventPublisher(terms, this._UPDATE_PUBLISH_STATUS);
+        this._termsEventPublisher(termsId, this._UPDATE_PUBLISH_STATUS);
     }
 
     /**
@@ -281,11 +280,11 @@ public class TermsManagementServiceImpl implements TermsManagementService {
     /**
      * 이용약관 관리(저장/수정/삭제) 결과 전송
      * 
-     * @param terms
+     * @param termsId
      * @param status
      */
-    private void _termsEventPublisher(final Terms terms, final String status) {
-        TermsEvent event = new TermsEvent(terms, status);
+    private void _termsEventPublisher(final long termsId, final String status) {
+        TermsEvent event = new TermsEvent(termsId, status);
         eventPublisher.publishEvent(event);
     }
 }

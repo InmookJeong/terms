@@ -1,7 +1,5 @@
 package kr.mook.terms.common.event;
 
-import kr.mook.terms.common.entity.Terms;
-
 /**
  * 이용약관 관리 결과를 전달하기 위한 이벤트 객체
  * 
@@ -11,17 +9,17 @@ import kr.mook.terms.common.entity.Terms;
  */
 public class TermsEvent {
     // 이용약관 관리 결과
-    private final Terms terms;
+    private final long termsId;
     // 이용약관 관리 상태(I : 등록, U : 수정, D : 삭제)
     private final String status;
 
-    public TermsEvent(Terms terms, String status) {
-        this.terms = terms;
+    public TermsEvent(long termsId, String status) {
+        this.termsId = termsId;
         this.status = status;
     }
 
-    public Terms getTerms() {
-        return terms;
+    public long getTermsId() {
+        return termsId;
     }
 
     public String getStatus() {
