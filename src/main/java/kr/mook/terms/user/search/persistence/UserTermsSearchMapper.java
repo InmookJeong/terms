@@ -1,5 +1,7 @@
 package kr.mook.terms.user.search.persistence;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import kr.mook.terms.user.search.entity.SimpleTerms;
@@ -29,5 +31,13 @@ public interface UserTermsSearchMapper {
      * @return
      */
     public int countByTermsId(final long termsId);
+
+    /**
+     * 이용약관 조회 조건을 이용하여 이용약관 목록 조회
+     * 
+     * @param terms 조회 조건을 전달하기 위한 객체
+     * @return
+     */
+    public List<SimpleTerms> list(final SimpleTerms simpleTerms);
 
 }

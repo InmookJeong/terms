@@ -16,7 +16,7 @@ import lombok.Data;
 @Data
 @Builder
 @AllArgsConstructor
-public class TermsSearchResponseDto {
+public class SimpleTermsSearchResponseDto {
 
     @Schema(description = "이용약관 조회 결과 상태코드", example = "NOT-EXISTS")
     private String statusCode;

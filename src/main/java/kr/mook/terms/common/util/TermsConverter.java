@@ -3,6 +3,8 @@ package kr.mook.terms.common.util;
 import kr.mook.terms.admin.management.dto.TermsManagementRequestDto;
 import kr.mook.terms.admin.search.dto.TermsSearchRequestDto;
 import kr.mook.terms.common.entity.Terms;
+import kr.mook.terms.user.search.dto.SimpleTermsSearchRequestDto;
+import kr.mook.terms.user.search.entity.SimpleTerms;
 
 /**
  * 이용약관 정보 관리를 위해 전달된 값(TermsManagementRequestDto)을 데이터베이스에 저장할 수 있도록 Terms(Entity)로 변환<br/>
@@ -48,6 +50,23 @@ public class TermsConverter {
                     .useYn(termsSearchRequestDto.getUseYn().toUpperCase())
                     .requireYn(termsSearchRequestDto.getRequireYn().toUpperCase())
                     .build();
+    }
+
+    /**
+     * 사용자로부터 전달받은 이용약관 조회 조건을 바탕으로 데이터베이스에서 이용약관 목록을 조회할 수 있도록 SimpleTerms(Entity)로 변환
+     * 
+     * @param termsSearchRequestDto 이용약관 목록 조회를 위한 객체
+     * @return
+     */
+    public static SimpleTerms toSimpleTerms(final SimpleTermsSearchRequestDto simpleTermsSearchRequestDto) {
+        if(simpleTermsSearchRequestDto.getRequireYn() == null)
+            simpleTermsSearchRequestDto.setRequireYn("");
+
+        return SimpleTerms.builder()
+                            .title(simpleTermsSearchRequestDto.getTitle())
+                            .contentType(simpleTermsSearchRequestDto.getType())
+                            .requireYn(simpleTermsSearchRequestDto.getRequireYn().toUpperCase())
+                            .build();
     }
 
     /**

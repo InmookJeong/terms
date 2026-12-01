@@ -1,11 +1,15 @@
 package kr.mook.terms.user.search.service;
 
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
-import kr.mook.terms.user.search.dto.TermsSearchResponseDto;
+import kr.mook.terms.common.util.TermsConverter;
+import kr.mook.terms.user.search.dto.SimpleTermsSearchRequestDto;
+import kr.mook.terms.user.search.dto.SimpleTermsSearchResponseDto;
+import kr.mook.terms.user.search.entity.SimpleTerms;
 import kr.mook.terms.user.search.persistence.UserTermsSearchMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +33,8 @@ public class TermsSearchServiceImpl implements TermsSearchService {
      * 이용약관 아이디를 통한 이용약관 상세 정보 조회
      */
     @Override
-    public TermsSearchResponseDto detail(long termsId, Locale locale) {
-        TermsSearchResponseDto termsSearchResponseDto = TermsSearchResponseDto.builder().build();
+    public SimpleTermsSearchResponseDto detail(long termsId, Locale locale) {
+        SimpleTermsSearchResponseDto termsSearchResponseDto = SimpleTermsSearchResponseDto.builder().build();
         if(!this.exists(termsId)) {
             String message = this.messageSource.getMessage("ERROR-TERMS-NOT-EXISTS", null, locale);
             termsSearchResponseDto.setStatusCode("400");
@@ -44,6 +48,31 @@ public class TermsSearchServiceImpl implements TermsSearchService {
         termsSearchResponseDto.setCount(1);
         termsSearchResponseDto.setResult(this.userTermsSearchMapper.get(termsId));
         return termsSearchResponseDto;
+    }
+
+    /**
+     * 이용약관 목록 조회
+     */
+    @Override
+    public SimpleTermsSearchResponseDto list(SimpleTermsSearchRequestDto simpleTermsSearchRequestDto, Locale locale) {
+        SimpleTerms simpleTerms = TermsConverter.toSimpleTerms(simpleTermsSearchRequestDto);
+        List<SimpleTerms> simpleTermsList = this.userTermsSearchMapper.list(simpleTerms);
+        int listSize = simpleTermsList.size();
+
+        SimpleTermsSearchResponseDto simpleTermsSearchResponseDto = SimpleTermsSearchResponseDto.builder().build();
+        if(listSize == 0) {
+            String message = this.messageSource.getMessage("ERROR-TERMS-NOT-EXISTS", null, locale);
+            simpleTermsSearchResponseDto.setStatusCode("400");
+            simpleTermsSearchResponseDto.setMessage(message);
+            return simpleTermsSearchResponseDto;
+        }
+
+        String message = this.messageSource.getMessage("TERMS-SEARCH-LIST", new String[] {String.valueOf(listSize)}, locale);
+        simpleTermsSearchResponseDto.setStatusCode("200");
+        simpleTermsSearchResponseDto.setMessage(message);
+        simpleTermsSearchResponseDto.setCount(listSize);
+        simpleTermsSearchResponseDto.setResult(simpleTermsList);
+        return simpleTermsSearchResponseDto;
     }
 
     /**

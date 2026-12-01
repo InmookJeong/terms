@@ -96,16 +96,16 @@ public class TermsSearchServiceImpl implements TermsSearchService {
     public TermsSearchResponseDto list(final TermsSearchRequestDto termsSearchRequestDto, final Locale locale) {
         Terms terms = TermsConverter.toTerms(termsSearchRequestDto);
         List<Terms> termsList = this.termsSearchMapper.list(terms);
+        int listSize = termsList.size();
 
         TermsSearchResponseDto termsSearchResponseDto = TermsSearchResponseDto.builder().build();
-        if(termsList.size() == 0) {
+        if(listSize == 0) {
             String message = this.messageSource.getMessage("ERROR-TERMS-NOT-EXISTS", null, locale);
             termsSearchResponseDto.setStatusCode("400");
             termsSearchResponseDto.setMessage(message);
             return termsSearchResponseDto;
         }
 
-        int listSize = termsList.size();
         String message = this.messageSource.getMessage("TERMS-SEARCH-LIST", new String[] {String.valueOf(listSize)}, locale);
         termsSearchResponseDto.setStatusCode("200");
         termsSearchResponseDto.setMessage(message);

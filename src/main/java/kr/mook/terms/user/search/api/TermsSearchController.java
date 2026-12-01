@@ -4,7 +4,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import kr.mook.terms.user.search.dto.TermsSearchResponseDto;
+import kr.mook.terms.user.search.dto.SimpleTermsSearchRequestDto;
+import kr.mook.terms.user.search.dto.SimpleTermsSearchResponseDto;
 import kr.mook.terms.user.search.service.TermsSearchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,8 @@ import java.util.Locale;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 
 /**
@@ -33,16 +36,30 @@ public class TermsSearchController {
     private final TermsSearchService termsSearchService;
 
     /**
-     * 이용약관 정보 상세 조회
+     * 사용자 이용약관 정보 상세 조회
      * 
      * @param termsId 상세 조회 대상 이용약관 아이디
      * @param locale 다국어 처리를 위한 언어 형식
      * @return
      */
     @GetMapping("/{id}")
-    public ResponseEntity<TermsSearchResponseDto> detail(@PathVariable("id") long termsId, final Locale locale) {
+    public ResponseEntity<SimpleTermsSearchResponseDto> detail(@PathVariable("id") long termsId, final Locale locale) {
         log.info("##### 사용자 이용약관 조회 기능 실행. 조회 대상 이용약관 아이디 : {}", termsId);
-        TermsSearchResponseDto termsSearchResponseDto = this.termsSearchService.detail(termsId, locale);
+        SimpleTermsSearchResponseDto termsSearchResponseDto = this.termsSearchService.detail(termsId, locale);
+        return this._getResponseEntity(termsSearchResponseDto);
+    }
+
+    /**
+     * 사용자 이용약관 목록 조회 API
+     * 
+     * @param termsSearchRequestDto 조회 조건
+     * @param locale 다국어 처리를 위한 언어 형식
+     * @return
+     */
+    @PostMapping
+    public ResponseEntity<SimpleTermsSearchResponseDto> list(@RequestBody SimpleTermsSearchRequestDto simpleTermsSearchRequestDto, final Locale locale) {
+        log.info("##### 사용자 이용약관 목록 조회 실행. 조회 조건 : {}", simpleTermsSearchRequestDto);
+        SimpleTermsSearchResponseDto termsSearchResponseDto = this.termsSearchService.list(simpleTermsSearchRequestDto, locale);
         return this._getResponseEntity(termsSearchResponseDto);
     }
     
@@ -52,7 +69,7 @@ public class TermsSearchController {
      * @param termsSearchResponseDto
      * @return
      */
-    private ResponseEntity<TermsSearchResponseDto> _getResponseEntity(final TermsSearchResponseDto termsSearchResponseDto) {
+    private ResponseEntity<SimpleTermsSearchResponseDto> _getResponseEntity(final SimpleTermsSearchResponseDto termsSearchResponseDto) {
         String statusCode = termsSearchResponseDto.getStatusCode();
 
         // 저장 실패

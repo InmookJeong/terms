@@ -6,7 +6,7 @@
 <mapper namespace="kr.mook.terms.user.search.persistence.UserTermsSearchMapper">
 	
 	<select id="countByTermsId" parameterType="long" resultType="int">
-		/** TermsSearchMapper.countByTermsId */
+		/** UserTermsSearchMapper.countByTermsId */
 		SELECT
             COUNT(TERMS_ID)
         FROM
@@ -16,7 +16,7 @@
 	</select>
 
 	<select id="get" parameterType="long" resultType="SimpleTerms">
-		/** TermsSearchMapper.get */
+		/** UserTermsSearchMapper.get */
 		SELECT
             TERMS_ID,
             TITLE,
@@ -28,5 +28,31 @@
             TERMS_SEARCH
         WHERE
             TERMS_ID = #{termsId}
+	</select>
+
+    <select id="list" parameterType="SimpleTerms" resultType="SimpleTerms">
+		/** UserTermsSearchMapper.list */
+		SELECT
+            TERMS_ID,
+            TITLE,
+            CONTENTS,
+            CONTENT_TYPE,
+            ORDER_NO,
+            REQUIRE_YN
+        FROM
+            TERMS_SEARCH
+        WHERE
+            1=1
+            <if test='title != null and title !=""'>
+            AND TITLE LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test='contentType != null and contentType !=""'>
+            AND CONTENT_TYPE = #{contentType}
+            </if>
+            <if test='requireYn != null and requireYn !=""'>
+            AND REQUIRE_YN = #{requireYn}
+            </if>
+        ORDER BY
+            TERMS_ID DESC
 	</select>
 </mapper>
