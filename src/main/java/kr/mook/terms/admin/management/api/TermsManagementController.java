@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  */
 @Slf4j
 @Tag(name = "이용약관 관리(저장/수정/삭제/상태변경 등)를 위한 API", description = "관리자가 이용약관 정보를 저장하거나 수정, 삭제 또는 상태 변경을 할 수 있다.")
-@RestController
+@RestController("adminTermsSearchController")
 @RequestMapping("/api/v1/admin/terms")
 @RequiredArgsConstructor
 public class TermsManagementController {

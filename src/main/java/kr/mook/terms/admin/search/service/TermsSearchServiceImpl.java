@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Jeong, Inmook
  */
 @Slf4j
-@Service
+@Service("adminTermsSearchService")
 @RequiredArgsConstructor
 public class TermsSearchServiceImpl implements TermsSearchService {
 
