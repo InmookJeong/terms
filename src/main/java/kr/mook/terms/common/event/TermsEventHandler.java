@@ -21,6 +21,7 @@ import lombok.extern.log4j.Log4j2;
 public class TermsEventHandler {
 
     private final TermsSearchMapper termsSearchMapper;
+    private final String _DATA_TYPE = "TERMS"; // 외부 전송할 때 이용약관 데이터임을 알리는 플래그
 
     /**
      * 이용약관 관리(저장/수정/삭제) 결과 외부 전송
@@ -34,7 +35,7 @@ public class TermsEventHandler {
         
         Terms terms = null;
         if(!"D".equalsIgnoreCase(status)) terms = this.termsSearchMapper.get(termsId);
-        log.info("##### 이용약관 이벤트 퍼블리셔 실행. TERMS ID : {}, STATUS : {}, DATA : {}", termsId, status, terms);
+        log.info("##### 이용약관 이벤트 퍼블리셔 실행. DATA TYPE : {}, TERMS ID : {}, STATUS : {}, DATA : {}", this._DATA_TYPE, termsId, status, terms);
     }
    
 }
