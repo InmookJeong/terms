@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import kr.mook.terms.admin.search.dto.TermsSearchRequestDto;
 import kr.mook.terms.admin.search.dto.TermsSearchResponseDto;
 import kr.mook.terms.admin.search.persistence.TermsSearchMapper;
+import kr.mook.terms.common.constants.MessageConstants;
 import kr.mook.terms.common.entity.Terms;
 import kr.mook.terms.common.util.TermsConverter;
 import lombok.RequiredArgsConstructor;
@@ -75,13 +76,13 @@ public class TermsSearchServiceImpl implements TermsSearchService {
     public TermsSearchResponseDto detail(final long termsId, final Locale locale) {
         TermsSearchResponseDto termsSearchResponseDto = TermsSearchResponseDto.builder().build();
         if(!this.exists(termsId)) {
-            String message = this.messageSource.getMessage("ERROR-TERMS-NOT-EXISTS", null, locale);
+            String message = this.messageSource.getMessage(MessageConstants.ERROR_TERMS_NOT_EXISTS, null, locale);
             termsSearchResponseDto.setStatusCode("400");
             termsSearchResponseDto.setMessage(message);
             return termsSearchResponseDto;
         }
 
-        String message = this.messageSource.getMessage("TERMS-SEARCH", null, locale);
+        String message = this.messageSource.getMessage(MessageConstants.TERMS_SEARCH, null, locale);
         termsSearchResponseDto.setStatusCode("200");
         termsSearchResponseDto.setMessage(message);
         termsSearchResponseDto.setCount(1);
@@ -100,13 +101,13 @@ public class TermsSearchServiceImpl implements TermsSearchService {
 
         TermsSearchResponseDto termsSearchResponseDto = TermsSearchResponseDto.builder().build();
         if(listSize == 0) {
-            String message = this.messageSource.getMessage("ERROR-TERMS-NOT-EXISTS", null, locale);
+            String message = this.messageSource.getMessage(MessageConstants.ERROR_TERMS_NOT_EXISTS, null, locale);
             termsSearchResponseDto.setStatusCode("400");
             termsSearchResponseDto.setMessage(message);
             return termsSearchResponseDto;
         }
 
-        String message = this.messageSource.getMessage("TERMS-SEARCH-LIST", new String[] {String.valueOf(listSize)}, locale);
+        String message = this.messageSource.getMessage(MessageConstants.TERMS_SEARCH_LIST, new String[] {String.valueOf(listSize)}, locale);
         termsSearchResponseDto.setStatusCode("200");
         termsSearchResponseDto.setMessage(message);
         termsSearchResponseDto.setCount(listSize);

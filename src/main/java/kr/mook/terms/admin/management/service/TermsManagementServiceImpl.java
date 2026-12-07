@@ -14,9 +14,11 @@ import kr.mook.terms.admin.management.persistence.TermsManagementMapper;
 import kr.mook.terms.admin.management.util.TermsRequestValueChecker;
 import kr.mook.terms.admin.management.util.TermsResponseMaker;
 import kr.mook.terms.admin.search.service.TermsSearchService;
+import kr.mook.terms.common.constants.MessageConstants;
 import kr.mook.terms.common.entity.Terms;
 import kr.mook.terms.common.event.TermsEvent;
 import kr.mook.terms.common.util.TermsConverter;
+import kr.mook.terms.common.util.TermsUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,10 +42,11 @@ public class TermsManagementServiceImpl implements TermsManagementService {
     private final ApplicationEventPublisher eventPublisher;
 
     private final String _TERMS_ERROR_MESSAGE_PREFIX = "ERROR-TERMS-";
+    private final String _TERMS_ERROR_NOT_EXIST = "NOT-EXIST";
     private final String _SAVE_PUBLISH_STATUS = "I";
     private final String _UPDATE_PUBLISH_STATUS = "U";
     private final String _DELETE_PUBLISH_STATUS = "D";
-
+    
     /**
      * 이용약관 정보 저장 서비스 구현
      */
@@ -54,7 +57,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
 
         // 저장될 이용약관 정보의 값이 적절한지 검증(빈 값, 잘못된 형식의 값, 이미 저장된 값 등)
         String errorStatusCode = this._getErrorStatusCode(termsManagementRequestDto, 0);
-        if(!"".equals(errorStatusCode))
+        if(!errorStatusCode.isBlank())
             return this._getErrorResponse(errorStatusCode, locale);
         
         // 데이터베이스에 저장하기 위해 Terms Entity로 변환
@@ -72,7 +75,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         // 이용약관 저장 성공 결과 외부 전송
         this._termsEventPublisher(terms.getTermsId(), this._SAVE_PUBLISH_STATUS);
         
-        return this._getSuccessResponse(terms.getTermsId(), terms.getTitle(), "TERMS-SAVE", locale);
+        return this._getSuccessResponse(terms.getTermsId(), terms.getTitle(), MessageConstants.TERMS_SAVE, locale);
     }
 
     /**
@@ -85,11 +88,11 @@ public class TermsManagementServiceImpl implements TermsManagementService {
 
         // 저장된 이용약관 정보가 없는 경우 오류 메시지 출력
         if(!this.termsSearchService.exists(termsId))
-            return this._getErrorResponse("NOT-EXISTS", locale);
+            return this._getErrorResponse(this._TERMS_ERROR_NOT_EXIST, locale);
 
         // 저장될 이용약관 정보의 값이 적절한지 검증(빈 값, 잘못된 형식의 값, 이미 저장된 값 등)
         String errorStatusCode = this._getErrorStatusCode(termsManagementRequestDto, termsId);
-        if(!"".equals(errorStatusCode))
+        if(!errorStatusCode.isBlank())
             return this._getErrorResponse(errorStatusCode, locale);
 
         // 데이터베이스에 저장하기 위해 Terms Entity로 변환
@@ -107,7 +110,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         // 이용약관 수정 성공 결과 외부 전송
         this._termsEventPublisher(termsId, this._UPDATE_PUBLISH_STATUS);
 
-        return this._getSuccessResponse(termsId, terms.getTitle(), "TERMS-UPDATE", locale);
+        return this._getSuccessResponse(termsId, terms.getTitle(), MessageConstants.TERMS_UPDATE, locale);
     }
 
     /**
@@ -118,7 +121,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
     public TermsManagementResponseDto deleteTerms(final long termsId, final Locale locale) {
         log.info("##### 관리자가 삭제한 termsId : {}", termsId);
         if(!this.termsSearchService.exists(termsId))
-            return this._getErrorResponse("NOT-EXISTS", locale);
+            return this._getErrorResponse(this._TERMS_ERROR_NOT_EXIST, locale);
 
         // 이용약관 삭제
         this.termsManagementMapper.delete(termsId);
@@ -130,7 +133,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
         // 이용약관 삭제 성공 결과 외부 전송
         this._termsEventPublisher(termsId, this._DELETE_PUBLISH_STATUS);
 
-        return this._getSuccessResponse(termsId, "", "TERMS-DELETE", locale);
+        return this._getSuccessResponse(termsId, "", MessageConstants.TERMS_DELETE, locale);
     }
 
     /**
@@ -141,14 +144,14 @@ public class TermsManagementServiceImpl implements TermsManagementService {
     public TermsManagementResponseDto changeStatus(final long termsId, String field, String value, final Locale locale) {
         log.info("##### 관리자가 변경한 termsId : {}, 상태 : {}, 값 : {}", termsId, field, value);
         if(!this.termsSearchService.exists(termsId))
-            return this._getErrorResponse("NOT-EXISTS", locale);
+            return this._getErrorResponse(this._TERMS_ERROR_NOT_EXIST, locale);
         
         field = field.toUpperCase();
         value = value.toUpperCase();
         String statusCode = "TERMS-STATUS-" + field + "_YN";
 
         // 이용약관 상태 변경
-        if("USE".equals(field))
+        if(TermsUtil.isUseField(field))
             this._patchUseYn(termsId, value);
         else
             this._patchRequireYn(termsId, value);
@@ -163,7 +166,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
      */
     private void _saveUserTermsSearchHandler(final Terms terms) {
         // useYn이 Y인 경우에는 TERMS_SEARCH 테이블에도 저장
-        if("Y".equals(terms.getUseYn()))
+        if(TermsUtil.isUsed(terms.getUseYn()))
             this.termsManagementMapper.saveUserTermsSearch(terms.getTermsId());
     }
 
@@ -174,7 +177,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
      */
     private void _updateUserTermsSearchHandler(final Terms terms) {
         boolean hasTerms = this.termsSearchService.existsUserTermsSearch(terms.getTermsId());
-        boolean useTerms = "Y".equalsIgnoreCase(terms.getUseYn());
+        boolean useTerms = TermsUtil.isUsed(terms.getUseYn());
 
         // TERMS_SEARCH 테이블에 이미 저장되어 있고, 사용여부가 Y인 경우 TERMS_SEARCH에 데이터 수정
         if(hasTerms && useTerms)
@@ -244,7 +247,7 @@ public class TermsManagementServiceImpl implements TermsManagementService {
             return "DUPLICATE-TITLE";
 
         String useYn = termsManagementRequestDto.getUseYn();
-        if("Y".equalsIgnoreCase(useYn) && this.termsSearchService.duplicateOrderNo(termsManagementRequestDto.getOrderNo(), termsId))
+        if(TermsUtil.isUsed(useYn) && this.termsSearchService.duplicateOrderNo(termsManagementRequestDto.getOrderNo(), termsId))
             return "DUPLICATE-ORDER-NO";
 
         return "";

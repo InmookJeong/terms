@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import kr.mook.terms.admin.search.dto.TermsSearchRequestDto;
 import kr.mook.terms.admin.search.dto.TermsSearchResponseDto;
 import kr.mook.terms.admin.search.service.TermsSearchService;
+import kr.mook.terms.common.util.HttpStatusUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,11 +73,11 @@ public class TermsSearchController {
         String statusCode = termsSearchResponseDto.getStatusCode();
 
         // 저장 실패
-        if("400".equals(statusCode))
+        if(HttpStatusUtil.isBadRequest(statusCode))
             return ResponseEntity.badRequest().body(termsSearchResponseDto);
 
         // 처리 과정에서 서버 오류 발생
-        if("500".equals(statusCode))
+        if(HttpStatusUtil.isInternalServerError(statusCode))
             return ResponseEntity.internalServerError().body(termsSearchResponseDto);
 
         // 수정 성공
