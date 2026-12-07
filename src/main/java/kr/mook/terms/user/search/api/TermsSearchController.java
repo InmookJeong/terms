@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import kr.mook.terms.common.util.HttpStatusUtil;
+import kr.mook.terms.common.util.TermsResponseUtil;
 import kr.mook.terms.user.search.dto.SimpleTermsSearchRequestDto;
 import kr.mook.terms.user.search.dto.SimpleTermsSearchResponseDto;
 import kr.mook.terms.user.search.service.TermsSearchService;
@@ -72,17 +72,7 @@ public class TermsSearchController {
      */
     private ResponseEntity<SimpleTermsSearchResponseDto> _getResponseEntity(final SimpleTermsSearchResponseDto termsSearchResponseDto) {
         String statusCode = termsSearchResponseDto.getStatusCode();
-
-        // 저장 실패
-        if(HttpStatusUtil.isBadRequest(statusCode))
-            return ResponseEntity.badRequest().body(termsSearchResponseDto);
-
-        // 처리 과정에서 서버 오류 발생
-        if(HttpStatusUtil.isInternalServerError(statusCode))
-            return ResponseEntity.internalServerError().body(termsSearchResponseDto);
-
-        // 수정 성공
-        return ResponseEntity.ok(termsSearchResponseDto);
+        return TermsResponseUtil.makeResponseEntity(termsSearchResponseDto, statusCode);
     }
 
 }

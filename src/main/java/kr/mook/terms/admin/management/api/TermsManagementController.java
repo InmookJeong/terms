@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import kr.mook.terms.admin.management.dto.TermsManagementRequestDto;
 import kr.mook.terms.admin.management.dto.TermsManagementResponseDto;
 import kr.mook.terms.admin.management.service.TermsManagementService;
-import kr.mook.terms.common.util.HttpStatusUtil;
+import kr.mook.terms.common.util.TermsResponseUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -109,16 +109,6 @@ public class TermsManagementController {
      */
     private ResponseEntity<TermsManagementResponseDto> _getResponseEntity(final TermsManagementResponseDto termsManagementResponseDto) {
         String statusCode = termsManagementResponseDto.getStatusCode();
-
-        // 저장 실패
-        if(HttpStatusUtil.isBadRequest(statusCode))
-            return ResponseEntity.badRequest().body(termsManagementResponseDto);
-
-        // 처리 과정에서 서버 오류 발생
-        if(HttpStatusUtil.isInternalServerError(statusCode))
-            return ResponseEntity.internalServerError().body(termsManagementResponseDto);
-
-        // 수정 성공
-        return ResponseEntity.ok(termsManagementResponseDto);
+        return TermsResponseUtil.makeResponseEntity(termsManagementResponseDto, statusCode);
     }
 }
