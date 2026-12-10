@@ -82,7 +82,7 @@ public class TermsSearchServiceImpl implements TermsSearchService {
      * @param termsId 조회 대상 이용약관 아이디
      * @return
      */
-    private boolean exists(long termsId) {
+    public boolean exists(long termsId) {
         return this.userTermsSearchMapper.countByTermsId(termsId) > 0;
     }
 

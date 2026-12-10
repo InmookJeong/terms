@@ -35,4 +35,12 @@ public interface TermsSearchService {
      */
     public SimpleTermsSearchResponseDto list(final SimpleTermsSearchRequestDto simpleTermsSearchRequestDto, final Locale locale);
 
+    /**
+     * 이용약관 아이디를 통해 이용약관 정보가 있는지 점검
+     * 
+     * @param termsId 조회 대상 이용약관 아이디
+     * @return
+     */
+    public boolean exists(long termsId);
+
 }

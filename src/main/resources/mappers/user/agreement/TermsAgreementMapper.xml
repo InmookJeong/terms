@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.mook.terms.user.agreements.persistence.TermsAgreementMapper">
+	
+	<insert id="save" parameterType="TermsAgreement" useGeneratedKeys="true" keyProperty="agreementId">
+		/** TermsAgreementMapper.save */
+		INSERT INTO TERMS_AGREEMENTS (
+            TERMS_ID,
+            MEMBER_ID,
+            AGREE_YN,
+			AGREE_DATE
+		) VALUES (
+			#{termsId},
+			#{memberId},
+			#{agreeYn},
+			#{agreeDate}
+		)
+	</insert>
+</mapper>

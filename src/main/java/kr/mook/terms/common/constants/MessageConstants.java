@@ -16,6 +16,8 @@ public class MessageConstants {
 
     public static String TERMS_SEARCH_LIST = "TERMS-SEARCH-LIST";
 
+    public static String TERMS_AGREEMENT_SAVE = "TERMS-AGREEMENT-SAVE";
+
 
     // ERROR MESSAGES
     public static String ERROR_TERMS_NOT_EXISTS = "ERROR-TERMS-NOT-EXISTS";
@@ -39,4 +41,8 @@ public class MessageConstants {
     public static String ERROR_TERMS_DUPLICATE_TITLE = "ERROR-TERMS-DUPLICATE-TITLE";
     
     public static String ERROR_TERMS_DUPLICATE_ORDER_NO = "ERROR-TERMS-DUPLICATE-ORDER-NO";
+
+    public static String ERROR_TERMS_NOT_VALID_TERMS_ID = "ERROR-TERMS-NOT-VALID-TERMS-ID";
+
+    public static String ERROR_TERMS_NOT_VALID_MEMBER_ID = "ERROR-TERMS-NOT-VALID-MEMBER-ID";
 }
